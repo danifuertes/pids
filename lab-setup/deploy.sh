@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Regenerate the week 3 (RoboMaster) workspace on the lab computers.
+# Regenerate the block 3 (RoboMaster) workspace on the lab computers.
 #
 # Run it ON THE MASTER NODE, from a clone of this repository:
 #
@@ -10,24 +10,24 @@
 #
 # For every node it:
 #   1. DELETES /home/<user>/robomaster        <- last course's edits are lost
-#   2. copies src/pids/week3/  -> /home/<user>/robomaster/week3
-#   3. installs the python environment with pixi, inside week3/
+#   2. copies src/pids/block3/  -> /home/<user>/robomaster/block3
+#   3. installs the python environment with pixi, inside block3/
 #   4. copies labelimg/labelimg.sh -> /home/<user>/robomaster/labeling/
 #
 # The result is a flat folder the students can just open; the src/pids/ layout
 # of this repository is not reproduced there.
 #
 #     /home/<user>/robomaster/
-#         week3/                    the folder the students open in VS Code
+#         block3/                   the folder the students open in VS Code
 #             *.py, audio/, ...     the code they edit
 #             pyproject.toml        the environment  (run "pixi shell" here)
 #             pixi.lock
 #             .pixi/                built by pixi on the node, not copied
 #             .vscode/settings.json points the debugger at .pixi, hides the rest
-#         models/                   where their week 2 checkpoint goes
+#         models/                   where their block 2 checkpoint goes
 #         labeling/labelimg.sh
 #
-# The environment sits inside week3/ because that is the folder the students
+# The environment sits inside block3/ because that is the folder the students
 # open: the VS Code python extension only looks for .pixi/envs/ inside the
 # workspace folder, so an environment one level up is not picked up and the
 # debugger silently falls back to the system python.
@@ -40,7 +40,7 @@
 # For the same reason the scripts cannot import through that package, so the
 # imports are rewritten on the way out:
 #
-#     from pids.week3.demo_utils import *   ->   from demo_utils import *
+#     from pids.block3.demo_utils import *   ->   from demo_utils import *
 #
 # The repository keeps its package layout; only the deployed copy is flat.
 #
@@ -58,8 +58,8 @@ REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 CONFIG_FILE="${CONFIG_FILE:-$SCRIPT_DIR/nodes.yaml}"
 DEST_NAME="robomaster"
-WEEK3_SRC="$REPO_DIR/src/pids/week3"
-WEEK3_DISPLAY="src/pids/week3"      # WEEK3_SRC moves to a staging copy below
+BLOCK3_SRC="$REPO_DIR/src/pids/block3"
+BLOCK3_DISPLAY="src/pids/block3"     # BLOCK3_SRC moves to a staging copy below
 LABELIMG_SRC="$REPO_DIR/labelimg/labelimg.sh"
 PYPROJECT_SRC="$REPO_DIR/pyproject.toml"
 MANIFEST_DIR=""                     # staging dir, filled in by prepare_manifest
@@ -114,7 +114,7 @@ usage() {
 Usage: ${0##*/} [options] [host ...]
 
 Regenerates /home/<user>/$DEST_NAME on the lab computers listed in
-${CONFIG_FILE#"$REPO_DIR"/}: the old folder is deleted and week3/ (with its pixi
+${CONFIG_FILE#"$REPO_DIR"/}: the old folder is deleted and block3/ (with its pixi
 environment inside), models/ and labeling/ are created again.
 
 With no hosts, every node in the config is deployed.
@@ -147,7 +147,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-[[ -d $WEEK3_SRC     ]] || die "source folder not found: $WEEK3_SRC"
+[[ -d $BLOCK3_SRC     ]] || die "source folder not found: $BLOCK3_SRC"
 [[ -f $LABELIMG_SRC  ]] || die "file not found: $LABELIMG_SRC"
 [[ -f $PYPROJECT_SRC ]] || die "file not found: $PYPROJECT_SRC"
 
@@ -297,7 +297,7 @@ prepare_manifest() {
 # without that package installed in the environment, so an import that goes
 # through it cannot work on a node:
 #
-#     from pids.week3.demo_utils import *   ->   from demo_utils import *
+#     from pids.block3.demo_utils import *   ->   from demo_utils import *
 #
 # demo.py sits next to demo_utils.py there, and python puts the folder of the
 # script it runs first on sys.path, so the short form resolves -- when running
@@ -312,25 +312,25 @@ prepare_code() {
     staging=$(mktemp -d) || die "could not create a temporary folder"
     TEMP_DIRS+=("$staging")
 
-    cp -a "$WEEK3_SRC" "$staging/" || die "could not stage $WEEK3_DISPLAY"
-    WEEK3_SRC="$staging/$(basename "$WEEK3_SRC")"
+    cp -a "$BLOCK3_SRC" "$staging/" || die "could not stage $BLOCK3_DISPLAY"
+    BLOCK3_SRC="$staging/$(basename "$BLOCK3_SRC")"
 
     # Only import lines are touched, in .py and in the source cells of .ipynb
     # (where the line is wrapped in a JSON string, hence the optional quote).
     local file rewritten=0
     while IFS= read -r -d '' file; do
-        grep -qE '^[[:space:]]*"?(from|import)[[:space:]].*\bpids\.week3\.' "$file" || continue
-        sed -i -E '/^[[:space:]]*"?(from|import)[[:space:]]/ s/\bpids\.week3\.//g' "$file" \
+        grep -qE '^[[:space:]]*"?(from|import)[[:space:]].*\bpids\.block3\.' "$file" || continue
+        sed -i -E '/^[[:space:]]*"?(from|import)[[:space:]]/ s/\bpids\.block3\.//g' "$file" \
             || die "could not rewrite the imports of ${file##*/}"
         rewritten=$(( rewritten + 1 ))
-    done < <(find "$WEEK3_SRC" -type f \( -name '*.py' -o -name '*.ipynb' \) -print0)
+    done < <(find "$BLOCK3_SRC" -type f \( -name '*.py' -o -name '*.ipynb' \) -print0)
 
-    (( rewritten )) && info "rewrote the pids.week3 imports of $rewritten file(s)"
+    (( rewritten )) && info "rewrote the pids.block3 imports of $rewritten file(s)"
 
     # Nothing may still reach for the package: it is not deployed anywhere
     local leftovers
-    leftovers=$(grep -rlE '^[[:space:]]*"?(from|import)[[:space:]]+pids\b' "$WEEK3_SRC" 2>/dev/null \
-                | sed "s|^$WEEK3_SRC/||" | tr '\n' ' ')
+    leftovers=$(grep -rlE '^[[:space:]]*"?(from|import)[[:space:]]+pids\b' "$BLOCK3_SRC" 2>/dev/null \
+                | sed "s|^$BLOCK3_SRC/||" | tr '\n' ' ')
     [[ -z ${leftovers// /} ]] \
         || warn "still importing the pids package, which the nodes do not have: $leftovers"
 }
@@ -355,10 +355,10 @@ ssh_exec() {
 # ---------------------------------------------------------------------------
 # Python environment
 #
-# pixi keeps the environment next to its manifest (week3/.pixi), so it is
+# pixi keeps the environment next to its manifest (block3/.pixi), so it is
 # deleted and rebuilt with the code. Rebuilding downloads a couple of GB per
 # node, which is why an environment that is already there is only rebuilt when
-# asked for: keeping it means wiping everything except week3/.pixi.
+# asked for: keeping it means wiping everything except block3/.pixi.
 # ---------------------------------------------------------------------------
 
 ENV_CHOICE=""   # "", "all" or "none": answer remembered for the rest of the run
@@ -394,7 +394,7 @@ want_env_rebuild() {
 #                               not have that folder in PATH, hence the export.
 #   <dest>/.pixi/envs/default   the ENVIRONMENT, created by "pixi install" next
 #                               to the manifest, which is why it runs from
-#                               /home/<user>/robomaster/week3.
+#                               /home/<user>/robomaster/block3.
 PIXI_INSTALL_SNIPPET='set -e
 export PATH="$HOME/.pixi/bin:$PATH"
 if ! command -v pixi >/dev/null 2>&1; then
@@ -405,9 +405,9 @@ fi
 cd "__DEST__"
 pixi install'
 
-# Written into week3/.vscode/settings.json on every node. It pins the
+# Written into block3/.vscode/settings.json on every node. It pins the
 # interpreter (the extension's own auto-detection needs the workspace to be
-# opened exactly on week3/) and hides the pixi plumbing from the explorer.
+# opened exactly on block3/) and hides the pixi plumbing from the explorer.
 VSCODE_SETTINGS='{
     "python.defaultInterpreterPath": "${workspaceFolder}/.pixi/envs/default/bin/python",
     "files.exclude": {
@@ -424,14 +424,14 @@ deploy_node() {
     local host=$1 user=$2 password=$3
     local home="/home/$user"
     local dest="$home/$DEST_NAME"
-    local work="$dest/week3"        # code and environment both live here
+    local work="$dest/block3"       # code and environment both live here
 
     if (( DRY_RUN )); then
         info "would delete  $user@$host:$dest"
-        info "would copy    $WEEK3_DISPLAY/ -> $work  (pids.week3 imports rewritten)"
+        info "would copy    $BLOCK3_DISPLAY/ -> $work  (pids.block3 imports rewritten)"
         info "would install the pixi environment in $work (asked per node when one is already there)"
         info "would write   $work/.vscode/settings.json"
-        info "would create  $dest/models (empty, for the week 2 checkpoint)"
+        info "would create  $dest/models (empty, for the block 2 checkpoint)"
         info "would copy    ${LABELIMG_SRC#"$REPO_DIR"/} -> $dest/labeling/labelimg.sh"
         return 0
     fi
@@ -450,15 +450,15 @@ deploy_node() {
     want_env_rebuild "$host" "$has_env" && rebuild_env=1
 
     # 1. Remove the previous content. Everything the students left goes away,
-    #    the week 2 checkpoints in models/ included; only the environment
+    #    the block 2 checkpoints in models/ included; only the environment
     #    survives, and only when it is not being rebuilt. Keeping it means
-    #    emptying robomaster/ except week3/, and week3/ except .pixi -- which
+    #    emptying robomaster/ except block3/, and block3/ except .pixi -- which
     #    exists whenever has_env is 1, the only way to reach this branch.
     local wipe
     if (( rebuild_env )); then
         wipe="rm -rf '$dest'"
     else
-        wipe="find '$dest' -mindepth 1 -maxdepth 1 ! -name week3 -exec rm -rf {} + &&
+        wipe="find '$dest' -mindepth 1 -maxdepth 1 ! -name block3 -exec rm -rf {} + &&
               find '$work' -mindepth 1 -maxdepth 1 ! -name .pixi -exec rm -rf {} +"
     fi
     if ! ssh_exec "$host" "$user" "$password" "$wipe" </dev/null; then
@@ -466,17 +466,17 @@ deploy_node() {
         return 1
     fi
 
-    # 2. Copy week3 in. models/ is created next to it, empty: demo.py reads the
-    #    checkpoint as '../models/<model>/model_best.pt', relative to week3/.
+    # 2. Copy block3 in. models/ is created next to it, empty: demo.py reads the
+    #    checkpoint as '../models/<model>/model_best.pt', relative to block3/.
     if ! ssh_exec "$host" "$user" "$password" "mkdir -p '$work' '$dest/models'" </dev/null; then
         err "$host: could not create $work"
         return 1
     fi
 
-    if ! tar -C "$(dirname "$WEEK3_SRC")" "${TAR_EXCLUDES[@]}" \
-             -cf - "$(basename "$WEEK3_SRC")" \
+    if ! tar -C "$(dirname "$BLOCK3_SRC")" "${TAR_EXCLUDES[@]}" \
+             -cf - "$(basename "$BLOCK3_SRC")" \
          | ssh_exec "$host" "$user" "$password" "tar -C '$dest' -xf -"; then
-        err "$host: could not copy week3 into $dest"
+        err "$host: could not copy block3 into $dest"
         return 1
     fi
 
@@ -525,7 +525,7 @@ deploy_node() {
 # ---------------------------------------------------------------------------
 
 echo
-echo "${BOLD}Code${RESET}    $WEEK3_DISPLAY/  +  ${LABELIMG_SRC#"$REPO_DIR"/}"
+echo "${BOLD}Code${RESET}    $BLOCK3_DISPLAY/  +  ${LABELIMG_SRC#"$REPO_DIR"/}"
 echo "${BOLD}Env${RESET}     ${PYPROJECT_SRC#"$REPO_DIR"/}  (minus the editable \"pids\" install)"
 echo "${BOLD}Config${RESET}  ${CONFIG_FILE#"$REPO_DIR"/}"
 echo "${BOLD}Nodes${RESET}   ${#HOSTS[@]}"

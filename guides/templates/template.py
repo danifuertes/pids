@@ -546,7 +546,7 @@ block_divider(2, "Entrenamiento y evaluación\ndel modelo de detección")
 hint("Este bloque se completa en la SEGUNDA entrega, junto con las correcciones del Bloque 1.",
      ["No borre estas secciones en la Entrega 1: déjelas como están para conservar la estructura del informe.",
       "Recuerde que en la Entrega 2 debe rellenar además la tabla «Respuesta a la revisión anterior».",
-      "Todo este bloque se apoya en los notebooks train.ipynb y test.ipynb de la carpeta week2."])
+      "Todo este bloque se apoya en los notebooks train.ipynb y test.ipynb de la carpeta block2."])
 
 # ---------------------------------------------------------------- 7. Pipeline
 h("7. El pipeline de entrenamiento", 1)
@@ -654,7 +654,7 @@ block_divider(3, "Integración y demostración\nsobre el RoboMaster")
 hint("Este bloque se completa en la TERCERA entrega, junto con las correcciones de los Bloques 1 y 2.",
      ["No borre estas secciones en las entregas 1 y 2.",
       "La Entrega 3 se cierra con las limitaciones del trabajo y las líneas de mejora.",
-      "Todo este bloque se apoya en los scripts de la carpeta week3 y en el modelo entrenado en el Bloque 2."])
+      "Todo este bloque se apoya en los scripts de la carpeta block3 y en el modelo entrenado en el Bloque 2."])
 
 # ---------------------------------------------------------------- 12. Modulos
 h("13. Módulos del robot", 1)
