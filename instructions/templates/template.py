@@ -6,8 +6,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from pathlib import Path
 
-OUT = "/home/dfc/projects/classes/pids/pids/guides/PIDS-template.docx"
+OUT = Path(__file__).with_name("PIDS-template.docx")
 
 AZUL   = RGBColor(0x1F, 0x38, 0x64)
 AZUL2  = RGBColor(0x2E, 0x5C, 0x8A)
