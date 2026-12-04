@@ -4,8 +4,8 @@ Course project of **PIDS** in the
 [Grado en Ingeniería y Sistemas de Datos](https://www.etsit.upm.es/estudios/grado-en-ingenieria-y-sistemas-de-datos.html)
 of the Escuela Técnica Superior de Ingenieros de Telecomunicación (ETSIT),
 Universidad Politécnica de Madrid (UPM): student groups build a robot detector
-and deploy it on a DJI **RoboMaster EP**. The guides in [`guides/`](guides/)
-describe how to follow the course.
+and deploy it on a DJI **RoboMaster EP**. The lab instructions in
+[`instructions/`](instructions/) describe how to follow the course.
 
 This course project is part of the UPM educational innovation project
 **ICAVIR**. Project website: <https://danifuertes.github.io/pids/>
