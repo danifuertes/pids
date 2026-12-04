@@ -74,7 +74,7 @@ class Sequence(NamedTuple):
 # ======================================================================== scan
 
 def scan_sequence(path: str) -> Tuple[int, int, int]:
-    """(images, labels, bytes) of a sequence folder; labels are the .xml files the week2 loader reads."""
+    """(images, labels, bytes) of a sequence folder; labels are the .xml files the block2 loader reads."""
     images = labels = size = 0
     for folder, _, files in os.walk(path):
         rel = os.path.relpath(folder, path)

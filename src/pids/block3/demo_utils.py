@@ -42,7 +42,7 @@ def new_history() -> dict:
 
 def torch_load_cpu(path: str) -> Any:
     """Load a checkpoint onto the CPU (works even if it was saved on a GPU)."""
-    # Checkpoints saved with NumPy 2 (week2 env) reference 'numpy._core', which NumPy 1.x (py3.8 here) lacks
+    # Checkpoints saved with NumPy 2 (block2 env) reference 'numpy._core', which NumPy 1.x (py3.8 here) lacks
     try:
         import numpy._core  # noqa: F401
     except ImportError:
@@ -217,7 +217,7 @@ def auto_aim(image, box) -> float:
 def plot_predictions(image, prediction, target_id, score_threshold=0.5, path='predictions'):
     """Draw the predicted boxes (above score_threshold) on the image and save it.
 
-    Same plotting style as week2's test.ipynb, but it saves one figure per
+    Same plotting style as block2's test.ipynb, but it saves one figure per
     target (file name = target id) instead of showing it, since the demo runs
     as a script and not in a notebook.
     :param image: RGB image the predictions were computed on.

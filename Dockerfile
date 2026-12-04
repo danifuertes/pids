@@ -23,6 +23,6 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt /tmp/pyproject.toml
 
 # Add contents
-COPY --chown=root:root src/pids/week1/ /opt/pids/week1/
-COPY --chown=root:root src/pids/week2/train.ipynb src/pids/week2/test.ipynb /opt/pids/week2/
+COPY --chown=root:root src/pids/block1/ /opt/pids/block1/
+COPY --chown=root:root src/pids/block2/train.ipynb src/pids/block2/test.ipynb /opt/pids/block2/
 COPY --chown=root:root --chmod=755 docker/contents.sh /usr/local/bin/before-notebook.d/contents.sh

@@ -10,7 +10,7 @@ Expected layout (one folder per recorded sequence):
             labels/frame_XXXX.xml     Pascal VOC; <filename> is the image inside images/
 
 Every issue has a severity:
-    ERROR    breaks training with the week2 data loader, or the data is unusable/missing
+    ERROR    breaks training with the block2 data loader, or the data is unusable/missing
     WARNING  should be fixed or removed, although the loader tolerates it
     INFO     worth knowing (unlabelled images, background frames...); listed with --level info
 
@@ -339,7 +339,7 @@ class DatasetChecker:
             return None
 
     def check_objects(self, sequence: str, rel: str, root: ET.Element, image_size: Optional[Tuple[int, int]]) -> None:
-        """Validate each box exactly as read_label() in the week2 notebooks reads it."""
+        """Validate each box exactly as read_label() in the block2 notebooks reads it."""
         objects = list(root.iter('object'))
         if not objects:
             self.add('no-objects', sequence, rel)

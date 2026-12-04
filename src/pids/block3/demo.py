@@ -1,4 +1,4 @@
-from pids.week3.demo_utils import *
+from pids.block3.demo_utils import *
 
 
 def detect_and_shoot(ep_robot, model, score_threshold=0.5, resize_shape=None):
@@ -52,7 +52,7 @@ if __name__ == '__main__':
     # Connect the robot
     ep_robot = connect()
 
-    # Load your trained model (same loader as week 2; no optimizer needed for inference)
+    # Load your trained model (same loader as block 2; no optimizer needed for inference)
     model, _, _, device = get_model(
         model_name=model_name,
         model_path=model_path,
